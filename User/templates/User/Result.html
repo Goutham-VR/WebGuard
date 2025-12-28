@@ -1,0 +1,12 @@
+
+
+{% extends 'User/Head.html' %}
+{% block content %}
+<!doctype html>
+<html><head><title>Result</title></head><body>
+<h1>Scan Result</h1>
+<p>Domain: <strong>{{ domain }}</strong></p>
+<p>Prediction: <strong>{{ result }}</strong></p>
+<p><a href="{% url 'User:scan' %}">Scan another</a></p>
+</body></html>
+{% endblock content %}

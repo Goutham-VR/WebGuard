@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECTRIC XTRA - Cyberpunk Landing Page by TemplateMo</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link href="{% static 'Templates/Main/templatemo-electric-xtra.css' %}" rel="stylesheet">
+    <!--
+
+TemplateMo 596 Electric Xtra
+
+https://templatemo.com/tm-596-electric-xtra
+
+-->
+</head>
+
+<body>
+    <!-- Animated Grid Background -->
+    <div class="grid-bg"></div>
+    <div class="gradient-overlay"></div>
+    <div class="scanlines"></div>
+
+    <!-- Animated Shapes -->
+    <div class="shapes-container">
+        <div class="shape shape-circle"></div>
+        <div class="shape shape-triangle"></div>
+        <div class="shape shape-square"></div>
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'User:home' %}" class="logo-link">
+                <svg class="logo-svg" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#FF5E00;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#00B2FF;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="20,2 38,14 38,26 20,38 2,26 2,14" fill="none" stroke="url(#logoGradient)"
+                        stroke-width="2" />
+                    <polygon points="20,8 32,16 32,24 20,32 8,24 8,16" fill="url(#logoGradient)" opacity="0.3" />
+                    <circle cx="20" cy="20" r="3" fill="url(#logoGradient)" />
+                </svg>
+                <span class="logo-text">WEBGUARD</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'User:home' %}" class="nav-link">Home</a></li>
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="{% url 'User:profile' %}" class="nav-link">Profile</a></li>
+                <li><a href="{% url 'User:scan' %}" class="nav-link">Scan</a></li>
+                <li><a href="{% url 'User:Logout' %}" class="nav-link">Logout</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="text-rotator">
+                <div class="text-set active">
+                                       <h1 class="glitch-text" data-text="Where Open Source Meets Machine Learning Defense" style="font-size: 2.2rem;">Where Open Source Meets Machine Learning Defense</h1>
+                    <p class="subtitle">Using Machine Learning and Open-Source Intelligence to identify unknown exploits
+                        before they spread</p>
+                </div>
+
+                <div class="text-set">
+                    <h1 class="glitch-text" data-text="HUNT PHISHING WEBSITES">HUNT PHISHING WEBSITES</h1>
+                    <p class="subtitle">Automated discovery and takedown signals for malicious domains and fraudulent
+                        pages</p>
+                </div>
+
+                <div class="text-set">
+                    <h1 class="glitch-text" data-text="SECURITY INTELLIGENCE">SECURITY INTELLIGENCE</h1>
+                    <p class="subtitle">A comprehensive security project combining ML, OSINT, threat intel and proactive
+                        defence</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-container">
+            <a href="{% url 'User:scan' %}" class="cta-button cta-primary">Get Started</a>
+            <a href="#about" class="cta-button cta-secondary">Learn More</a>
+        </div>
+    </section>
+
+    <!-- Features Section with Tabs -->
+    <section class="features" id="features">
+        <h2 class="section-title">Core Features</h2>
+        <div class="features-container">
+            <div class="feature-tabs">
+                <div class="tab-item active" data-tab="performance">
+                    <span class="tab-icon">⚡</span>
+                    <span>Performance</span>
+                </div>
+                <div class="tab-item" data-tab="security">
+                    <span class="tab-icon">🔒</span>
+                    <span>Security</span>
+                </div>
+                <div class="tab-item" data-tab="network">
+                    <span class="tab-icon">🌐</span>
+                    <span>Network</span>
+                </div>
+                <div class="tab-item" data-tab="analytics">
+                    <span class="tab-icon">📊</span>
+                    <span>Analytics</span>
+                </div>
+                <div class="tab-item" data-tab="integration">
+                    <span class="tab-icon">🔧</span>
+                    <span>Integration</span>
+                </div>
+            </div>
+            <div class="feature-content">
+                <div class="content-panel active" id="performance">
+                    <h3>Lightning Fast Performance</h3>
+                    <p>Experience unprecedented speed with our quantum-powered infrastructure. Built on cutting-edge
+                        technology that delivers results at the speed of thought. Electric Xtra CSS template is brought
+                        to you by TemplateMo website.</p>
+                    <ul class="feature-list">
+                        <li>Sub-millisecond response times</li>
+                        <li>99.99% uptime guarantee</li>
+                        <li>Automatic scaling based on demand</li>
+                        <li>Real-time data synchronization</li>
+                    </ul>
+                </div>
+                <div class="content-panel" id="security">
+                    <h3>Military-Grade Security</h3>
+                    <p>Your data is protected by the most advanced encryption protocols available. Multi-layered
+                        security ensures complete protection against cyber threats. You may tell your friends about
+                        TemplateMo free css website and how easy it is.</p>
+                    <ul class="feature-list">
+                        <li>256-bit AES encryption</li>
+                        <li>Biometric authentication</li>
+                        <li>Zero-knowledge architecture</li>
+                        <li>Real-time threat detection</li>
+                        <li>Automated security updates</li>
+                    </ul>
+                </div>
+                <div class="content-panel" id="network">
+                    <h3>Global Neural Network</h3>
+                    <p>Connect to our worldwide infrastructure that spans across continents. Seamless integration with
+                        existing systems and future-proof architecture.</p>
+                    <ul class="feature-list">
+                        <li>200+ global data centers</li>
+                        <li>Intelligent routing algorithms</li>
+                        <li>Cross-platform compatibility</li>
+                        <li>5G and satellite connectivity</li>
+                        <li>Decentralized architecture</li>
+                    </ul>
+                </div>
+                <div class="content-panel" id="analytics">
+                    <h3>Advanced Analytics</h3>
+                    <p>Harness the power of AI-driven insights to make data-driven decisions. Real-time analytics and
+                        predictive modeling at your fingertips.</p>
+                    <ul class="feature-list">
+                        <li>Machine learning algorithms</li>
+                        <li>Predictive analytics</li>
+                        <li>Custom dashboard creation</li>
+                        <li>Real-time data visualization</li>
+                        <li>Automated reporting</li>
+                    </ul>
+                </div>
+                <div class="content-panel" id="integration">
+                    <h3>Seamless Integration</h3>
+                    <p>Connect with thousands of apps and services through our universal API. Built to work with your
+                        existing tools and workflows.</p>
+                    <ul class="feature-list">
+                        <li>RESTful API architecture</li>
+                        <li>WebSocket support</li>
+                        <li>SDK for major platforms</li>
+                        <li>One-click integrations</li>
+                        <li>Custom webhook support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+<section class="about" id="about">
+    <h2 class="section-title">About WebGuard</h2>
+    <div class="about-content">
+        <div class="about-text">
+            <h2>Redefining Cyber Defense</h2>
+            <p>At <strong>WebGuard</strong>, we focus on building next-generation security solutions that
+                identify and neutralize threats before they strike. Our project is dedicated to detecting
+                <strong>zero-day attacks</strong> using the combined power of <strong>Machine Learning (ML)</strong> and
+                <strong>Open-Source Intelligence (OSINT)</strong>.</p>
+            <p>By analyzing vast amounts of threat data, system behaviors, and real-time indicators, we uncover
+                vulnerabilities and malicious patterns that traditional defenses often miss. Our goal is to bring
+                intelligence-driven, automated protection to the forefront of cybersecurity innovation.</p>
+            <p>In a world where cyberattacks evolve daily, WebGuard stands as a proactive shield — transforming
+                raw data into actionable defense strategies.</p>
+        </div>
+        <div class="about-visual">
+            <div class="about-graphic"></div>
+        </div>
+    </div>
+
+    <!-- Second row with reversed layout -->
+    <div class="about-content" style="margin-top: 80px;">
+        <div class="about-visual">
+            <div class="about-graphic-alt">
+                <div class="hexagon"></div>
+                <div class="hexagon"></div>
+                <div class="hexagon"></div>
+            </div>
+        </div>
+        <div class="about-text">
+            <h2>Empowering Security Through Intelligence</h2>
+            <p>Our system goes beyond traditional antivirus and firewall solutions. By leveraging
+                <strong>machine learning algorithms</strong> and <strong>OSINT-based data mining</strong>, we can
+                identify phishing websites, suspicious domains, and hidden attack infrastructures across the web.</p>
+            <p>Every detection contributes to a smarter, adaptive defense model capable of predicting and preventing
+                future exploits. From automated phishing detection to zero-day classification, our integrated approach
+                ensures real-time protection at every level.</p>
+            <p>At WebGuard, we believe cybersecurity is not just a response — it’s foresight. Our mission is to
+                make the digital world safer, smarter, and self-defending.</p>
+        </div>
+    </div>
+</section>
+
+
+    
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+                <a href="#careers">Careers</a>
+            </div>
+            <p class="copyright">© 2025 WEBGUARD. All rights reserved.<a
+                    href="https://templatemo.com" target="_blank" rel="nofollow noopener"></a></p>
+        </div>
+    </footer>
+    <script src="{% static 'Templates/Main/templatemo-electric-scripts.js' %}"></script>
+</body>
+
+</html>

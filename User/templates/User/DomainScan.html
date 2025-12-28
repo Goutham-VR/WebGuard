@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+
+<head>
+  <title>Submit Indicator</title>
+</head>
+
+<body>
+  <h1>Submit Indicator</h1>
+  {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Indicator:</label><br>
+    <input type="text" name="indicator" required><br><br>
+    <label>Type:</label><br>
+    <select name="itype">
+      <option value="ip">IP</option>
+      <option value="domain">Domain</option>
+      <option value="url">URL</option>
+      <option value="hash">Hash</option>
+    </select><br><br>
+    <button type="submit">Submit & Analyze</button>
+  </form>
+  <p><a href="{% url 'User:indicators' %}">Back to indicators</a></p>
+</body>
+
+</html>

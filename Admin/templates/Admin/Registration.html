@@ -1,0 +1,92 @@
+{% extends 'Admin/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Registration</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {font-family:'Rajdhani',sans-serif; background:#0a0a0a; color:#fff; margin:0; padding:0;}
+.sidebar {position:fixed; top:0; left:0; width:250px; height:100vh; background: rgba(10,10,10,0.95); border-right:1px solid rgba(255,94,0,0.2); padding:30px 20px; display:flex; flex-direction:column;}
+.sidebar-logo {font-family:'Orbitron', monospace; font-size:24px; font-weight:900; background: linear-gradient(45deg,#FF5E00,#00B2FF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-align:center; margin-bottom:50px;}
+.sidebar-links {list-style:none; display:flex; flex-direction:column; gap:20px;}
+.sidebar-links li a {color:#fff; font-family:'Orbitron', monospace; font-weight:500; font-size:16px; text-decoration:none; display:flex; align-items:center; gap:15px; padding:10px 15px; border-radius:8px; transition: all 0.3s ease;}
+.sidebar-links li.active a, .sidebar-links li a:hover {background: linear-gradient(45deg, rgba(255,94,0,0.2), rgba(0,178,255,0.2)); box-shadow:0 0 20px rgba(255,94,0,0.3);}
+.main-content {margin-left:250px; padding:40px;}
+.glitch-text {font-family:'Orbitron', monospace; font-size: clamp(2rem,6vw,3rem); font-weight:900; position:relative; text-transform:uppercase; letter-spacing:0.1em; text-shadow:0 0 20px rgba(255,94,0,0.5);}
+.glitch-text::before, .glitch-text::after {content: attr(data-text); position:absolute; top:0; left:0; width:100%; height:100%;}
+.glitch-text::before {animation: glitch-1 0.5s infinite; color:#FF5E00; z-index:-1; text-shadow:-2px 0 #FF5E00;}
+.glitch-text::after {animation: glitch-2 0.5s infinite; color:#00B2FF; z-index:-1; text-shadow:2px 0 #00B2FF;}
+@keyframes glitch-1 {0%,100% {clip-path: inset(0 0 0 0); transform:translate(0);} 20% {clip-path: inset(33% 0 33% 0); transform:translate(-2px);} 40% {clip-path: inset(66% 0 0 0); transform:translate(2px);} 60% {clip-path: inset(0 0 66% 0); transform:translate(1px);} 80% {clip-path: inset(25% 0 50% 0); transform:translate(-1px);}}
+@keyframes glitch-2 {0%,100% {clip-path: inset(0 0 0 0); transform:translate(0);} 20% {clip-path: inset(50% 0 25% 0); transform:translate(2px);} 40% {clip-path: inset(0 0 75% 0); transform:translate(-2px);} 60% {clip-path: inset(75% 0 0 0); transform:translate(-1px);} 80% {clip-path: inset(40% 0 40% 0); transform:translate(1px);}}
+form {background: rgba(255,255,255,0.03); padding:30px; border-radius:15px; border:1px solid rgba(255,94,0,0.2); max-width:500px; margin-bottom:50px;}
+form table {width:100%; border-collapse: collapse;}
+form td {padding:15px; font-weight:600;}
+form input[type=text], form input[type=password] {width:100%; padding:10px; border-radius:8px; border:1px solid rgba(255,94,0,0.2); background:transparent; color:#fff;}
+form input[type=submit] {padding:12px 25px; border:none; border-radius:8px; background: linear-gradient(45deg,#FF5E00,#00B2FF); color:#fff; font-weight:700; cursor:pointer; transition: all 0.3s ease;}
+form input[type=submit]:hover {box-shadow:0 0 20px rgba(255,94,0,0.5); transform:translateY(-2px);}
+table.data-table {width:100%; border-collapse: collapse; margin-top:20px;}
+table.data-table th, table.data-table td {padding:12px; border:1px solid rgba(255,94,0,0.2); text-align:center;}
+table.data-table th {background: rgba(255,94,0,0.1);}
+table.data-table tr:hover {background: rgba(0,178,255,0.1);}
+</style>
+</head>
+<body>
+
+
+<div class="">
+  <h1 class="glitch-text" data-text="Admin Registration">Admin Registration</h1>
+<br>
+  <form method="POST">
+    {% csrf_token %}
+    <table>
+      <tr>
+        <td>Name</td>
+        <td><input type="text" name="txt_name" required placeholder="Enter the name" title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter"
+            pattern="^[A-Z]+[a-zA-Z ]*$" minlength="3" ></td>
+      </tr>
+      <tr>
+        <td>Email</td>
+        <td><input type="text" name="txt_email" required></td>
+      </tr>
+      <tr>
+        <td>Password</td>
+        <td><input type="text" name="txt_password" required placeholder="Enter password" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+            title="Must contain at least one number and one uppercase and lowercase letter, and at least 8 or more characters"></td>
+      </tr>
+      <tr>
+        <td colspan="2" align="center"><input type="submit" name="submit" value="Submit"></td>
+      </tr>
+    </table>
+  </form>
+
+  <table class="data-table">
+    <tr>
+      <th>SL NO</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Password</th>
+    </tr>
+    {% for i in data %}
+    <tr>
+      <td>{{forloop.counter}}</td>
+      <td>{{i.admin_name}}</td>
+      <td>{{i.admin_email}}</td>
+      <td>{{i.admin_password}}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if msg %}
+<script>
+alert("{{msg}}");
+window.location.href="{% url 'Admin:registration' %}";
+</script>
+{% endif %}
+</body>
+</html>
+{% endblock content %}

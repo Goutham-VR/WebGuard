@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Base Template CSS (modified for dashboard) ===== */
+* {margin: 0; padding: 0; box-sizing: border-box;}
+body {font-family: 'Rajdhani', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; position: relative; font-weight: 400;}
+
+/* Animated background */
+.grid-bg {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background-image: radial-gradient(circle at 25% 25%, transparent 2%, rgba(255,94,0,0.03) 2%, rgba(255,94,0,0.03) 3%, transparent 3%),
+                    radial-gradient(circle at 75% 75%, transparent 2%, rgba(0,178,255,0.03) 2%, rgba(0,178,255,0.03) 3%, transparent 3%);
+  background-size: 80px 80px;
+  animation: grid-move 30s linear infinite; z-index: -2;
+}
+@keyframes grid-move {0% {transform: translate(0,0);} 100% {transform: translate(80px,80px);}}
+
+.shapes-container {position: fixed; width:100%; height:100%; pointer-events: none; z-index: -1;}
+.shape {position: absolute; opacity: 0.1;}
+.shape-circle {width:300px; height:300px; border:2px solid #FF5E00; border-radius:50%; top:10%; left:10%; animation: float-rotate 20s ease-in-out infinite;}
+.shape-triangle {width:0; height:0; border-left:100px solid transparent; border-right:100px solid transparent; border-bottom:173px solid rgba(0,178,255,0.2); top:60%; right:15%; animation: float-rotate 25s ease-in-out infinite reverse;}
+.shape-square {width:150px; height:150px; border:2px solid #00B2FF; transform:rotate(45deg); bottom:20%; left:20%; animation: float-rotate 22s ease-in-out infinite;}
+@keyframes float-rotate {
+0%,100% {transform: translateY(0) rotate(0deg) scale(1);}
+25% {transform: translateY(-30px) rotate(90deg) scale(1.1);}
+50% {transform: translateY(20px) rotate(180deg) scale(0.9);}
+75% {transform: translateY(-10px) rotate(270deg) scale(1.05);}
+}
+
+.gradient-overlay {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background: radial-gradient(circle at 20% 50%, rgba(255,94,0,0.15) 0%, transparent 50%),
+              radial-gradient(circle at 80% 50%, rgba(0,178,255,0.15) 0%, transparent 50%),
+              radial-gradient(circle at 50% 50%, rgba(0,0,0,0.8) 0%, transparent 100%);
+  z-index:-1;
+  animation: gradient-shift 10s ease-in-out infinite;
+}
+@keyframes gradient-shift {0%,100% {transform: scale(1) rotate(0deg);} 50% {transform: scale(1.1) rotate(180deg);}}
+
+.scanlines {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events: none; background: linear-gradient(transparent 50%, rgba(255,94,0,0.01) 50%);
+  background-size: 100% 4px; animation: scanlines 8s linear infinite; z-index:2;
+}
+@keyframes scanlines {0% {transform: translateY(0);} 100% {transform: translateY(10px);}}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  position: fixed; top:0; left:0; width:250px; height:100vh;
+  background: rgba(10,10,10,0.95); border-right:1px solid rgba(255,94,0,0.2);
+  backdrop-filter: blur(10px); display:flex; flex-direction:column; padding:30px 20px; z-index:1000;
+}
+.sidebar-logo {font-family:'Orbitron', monospace; font-size:24px; font-weight:900; background: linear-gradient(45deg, #FF5E00, #00B2FF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:50px; text-align:center;}
+.sidebar-links {list-style:none; display:flex; flex-direction:column; gap:20px;}
+.sidebar-links li a {
+  color:#fff; font-family:'Orbitron', monospace; font-weight:500; font-size:16px; text-decoration:none;
+  display:flex; align-items:center; gap:15px; padding:10px 15px; border-radius:8px; transition: all 0.3s ease; position: relative;
+}
+.sidebar-links li.active a, .sidebar-links li a:hover {
+  background: linear-gradient(45deg, rgba(255,94,0,0.2), rgba(0,178,255,0.2));
+  box-shadow:0 0 20px rgba(255,94,0,0.3);
+}
+.sidebar-links li a i {width:20px; text-align:center;}
+
+/* ===== Main content ===== */
+.main-content {margin-left:250px; padding:40px;}
+.dashboard-header .glitch-text {
+  font-family:'Orbitron', monospace; font-size: clamp(2rem, 6vw, 3rem); font-weight:900; position:relative; text-transform:uppercase;
+  letter-spacing:0.1em; text-shadow:0 0 20px rgba(255,94,0,0.5);
+}
+.glitch-text::before, .glitch-text::after {content: attr(data-text); position:absolute; top:0; left:0; width:100%; height:100%;}
+.glitch-text::before {animation: glitch-1 0.5s infinite; color:#FF5E00; z-index:-1; text-shadow:-2px 0 #FF5E00;}
+.glitch-text::after {animation: glitch-2 0.5s infinite; color:#00B2FF; z-index:-1; text-shadow:2px 0 #00B2FF;}
+@keyframes glitch-1 {0%,100% {clip-path: inset(0 0 0 0); transform:translate(0);} 20% {clip-path: inset(33% 0 33% 0); transform:translate(-2px);} 40% {clip-path: inset(66% 0 0 0); transform:translate(2px);} 60% {clip-path: inset(0 0 66% 0); transform:translate(1px);} 80% {clip-path: inset(25% 0 50% 0); transform:translate(-1px);}}
+@keyframes glitch-2 {0%,100% {clip-path: inset(0 0 0 0); transform:translate(0);} 20% {clip-path: inset(50% 0 25% 0); transform:translate(2px);} 40% {clip-path: inset(0 0 75% 0); transform:translate(-2px);} 60% {clip-path: inset(75% 0 0 0); transform:translate(-1px);} 80% {clip-path: inset(40% 0 40% 0); transform:translate(1px);}}
+
+.dashboard-cards {display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:30px; margin-top:40px;}
+.card {background: rgba(255,255,255,0.03); border:1px solid rgba(255,94,0,0.2); border-radius:15px; padding:30px; font-family:'Orbitron', monospace; font-size:1.2rem; font-weight:700; text-align:center; color:#fff; box-shadow:0 0 20px rgba(255,94,0,0.2); transition: all 0.3s ease;}
+.card:hover {transform:translateY(-5px); box-shadow:0 0 40px rgba(255,94,0,0.5);}
+
+/* ===== Responsive ===== */
+@media (max-width:768px) {
+.sidebar {left:-250px; transition:left 0.3s ease;}
+.sidebar.active {left:0;}
+.main-content {margin-left:0; padding:20px;}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="shapes-container">
+  <div class="shape shape-circle"></div>
+  <div class="shape shape-triangle"></div>
+  <div class="shape shape-square"></div>
+</div>
+<div class="gradient-overlay"></div>
+<div class="scanlines"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">Electric Admin</div>
+  <ul class="sidebar-links">
+    <li class="active"><a href="{% url 'Admin:Dashboard' %}"><i class="fa fa-home"></i> Dashboard</a></li>
+    <li><a href="{% url 'Admin:Userlist' %}"><i class="fa fa-users"></i> Users</a></li>
+    <li><a href="{% url 'Admin:registration' %}"><i class="fa fa-user"></i> Add Admin</a></li>
+    <li><a href="#"><i class="fa fa-cogs"></i> Settings</a></li>
+    <li><a href="{% url 'Admin:logout' %}"><i class="fa fa-sign-out-alt"></i>Logout</a></li>
+    <!-- <li><a href="#"><i class="fa fa-chart-line"></i> Add Admin</a></li> -->
+    <!-- <li><a href="#"><i class="fa fa-envelope"></i> Messages</a></li> -->
+  </ul>
+</nav>
+
+<!-- Main Content -->
+<div class="main-content">
+
+  
+    <br>
+    <br>
+    <br>
+        <div align="center">
+            
+        {% block content %}
+        {% endblock content %}
+         <!-- Footer -->
+          </div>
+        </div>
+</body>
+</html>
+
+</html>

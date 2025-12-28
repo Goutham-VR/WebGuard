@@ -1,0 +1,74 @@
+{% extends 'Guest/Head.html' %}
+{% block content %}
+
+<style>
+    /* Electric Xtra Login Form Styling */
+
+
+.login-form input:focus {
+  background: rgba(0, 255, 255, 0.15);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  outline: none;
+}
+
+.login-form .main-button {
+  width: 100%;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #00ffff, #ff4800);
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: 0.4s;
+}
+
+.login-form .main-button:hover {
+  box-shadow: 0 0 20px rgba(255, 196, 0, 0.555);
+  transform: scale(1.03);
+}
+
+</style>
+
+<section class="about" id="login">
+  <h2 class="section-title">User Login</h2>
+
+  <div class="about-content">
+    <div class="about-text">
+      <form method="POST" class="login-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="txt_email">Email Address</label>
+          <input type="email" id="txt_email" name="txt_email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="txt_password">Password</label>
+          <input type="password" id="txt_password" name="txt_password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="main-button">Login</button>
+      </form>
+    </div>
+
+    <div class="about-visual">
+      <div class="about-graphic-alt">
+        <div class="hexagon"></div>
+        <div class="hexagon"></div>
+        <div class="hexagon"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if msg %}
+<script>
+  alert("{{msg}}");
+  window.location="{% url 'Guest:userregistration' %}";
+</script>
+{% endif %}
+{% endblock content %}

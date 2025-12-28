@@ -1,0 +1,16 @@
+<h2>NSL-KDD Live IDS</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Start IDS</button>
+</form>
+
+{% if result %}
+    <h3>Status: {{ result }}</h3>
+    <h4>Attack Probability: {{ probability }}</h4>
+{% else %}
+    <p>No traffic yet. Click Start IDS.</p>
+{% endif %}
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}

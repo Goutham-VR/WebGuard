@@ -1,0 +1,11 @@
+domain,length,digits,dashes,dots,suspicious,label
+paypal-secure-login.com,24,0,2,1,1,1
+google.com,10,0,0,1,0,0
+bank-verify-update.net,25,0,2,1,1,1
+wikipedia.org,13,0,0,1,0,0
+accounts-secure-123.net,24,3,2,1,1,1
+example-site.org,16,0,1,1,0,0
+login-secure-paypal.co,21,0,2,1,1,1
+github.com,10,0,0,1,0,0
+secure-update-info.io,21,0,1,1,1,1
+amazon-login-verification.com,28,0,2,1,1,1

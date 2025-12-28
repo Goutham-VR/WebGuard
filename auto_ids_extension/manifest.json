@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Auto IDS Trigger",
+  "version": "1.0",
+  "description": "Real-time intrusion detection from browser",
+  "permissions": [
+    "tabs",
+    "notifications"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}

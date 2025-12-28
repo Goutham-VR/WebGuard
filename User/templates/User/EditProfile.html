@@ -1,0 +1,129 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+
+<style>
+    body {
+        background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+        font-family: 'Poppins', sans-serif;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        /* display: flex; */
+        justify-content: center;
+        align-items: center;
+    }
+
+    .edit-container {
+        background: rgba(15, 15, 30, 0.9);
+        border: 2px solid rgba(0, 255, 170, 0.3);
+        border-radius: 20px;
+        padding: 40px;
+        width: 400px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 25px rgba(0, 255, 170, 0.2);
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .edit-container img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 3px solid #00ffaa;
+        box-shadow: 0 0 15px #00ffaa;
+        margin-bottom: 20px;
+        object-fit: cover;
+    }
+
+    .edit-container table {
+        width: 100%;
+    }
+
+    .edit-container td {
+        padding: 10px;
+    }
+
+    .edit-container input[type="text"] {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #00ffaa;
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    .edit-container input[type="text"]:focus {
+        box-shadow: 0 0 10px #00ffaa;
+        border-color: #00ffaa;
+    }
+
+    .edit-container input[type="submit"] {
+        background: linear-gradient(90deg, #00ffaa, #00e0ff);
+        color: #000;
+        font-weight: bold;
+        padding: 10px 25px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 15px rgba(0, 255, 170, 0.4);
+    }
+
+    .edit-container input[type="submit"]:hover {
+        background: #000;
+        color: #00ffaa;
+        box-shadow: 0 0 20px #00ffaa;
+        border: 1px solid #00ffaa;
+    }
+</style>
+
+<div class="edit-container">
+    <form method='post'>
+        {% csrf_token %}
+        <table>
+            <tr>
+                <td colspan="2" align="center">
+                    <img src="{{userdata.user_photo.url}}" alt="User Photo">
+                </td>
+            </tr>
+            <tr>
+                <td>Name:</td>
+                <td><input type="text" name="txt_name" value="{{userdata.user_name}}"></td>
+            </tr>
+            <tr>
+                <td>Email:</td>
+                <td><input type="text" name="txt_email" value="{{userdata.user_email}}"></td>
+            </tr>
+            <tr>
+                <td>Contact:</td>
+                <td><input type="text" name="txt_contact" value="{{userdata.user_contact}}"></td>
+            </tr>
+            <tr>
+                <td colspan="2" align="center"><input type="submit" value="Update Profile"></td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+{% if msg %}
+<script>
+    alert("{{msg}}");
+    window.location.href = "{% url 'User:profile' %}";
+</script>
+{% endif %}
+
+{% endblock content %}

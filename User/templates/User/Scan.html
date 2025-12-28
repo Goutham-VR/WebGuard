@@ -1,0 +1,136 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Domain</title>
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column; /* ✅ stack container and footer vertically */
+            justify-content: center; /* center main section vertically */
+            align-items: center; /* center horizontally */
+            margin: 0;
+        }
+
+        .scan-container {
+            background: rgba(20, 20, 20, 0.85);
+            border: 1px solid rgba(0, 178, 255, 0.4);
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(0, 178, 255, 0.2);
+            padding: 40px 60px;
+            text-align: center;
+            width: 420px;
+            backdrop-filter: blur(8px);
+            animation: pulse 3s infinite;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #00b2ff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 8px rgba(0,178,255,0.8);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        select,
+        textarea {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0,178,255,0.4);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #00b2ff;
+            box-shadow: 0 0 10px rgba(0,178,255,0.5);
+        }
+
+        button {
+            background: linear-gradient(90deg, #ff5e00, #00b2ff);
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0,178,255,0.6);
+        }
+
+        footer {
+            margin-top: auto; /* ✅ pushes footer to bottom */
+            text-align: center;
+            width: 100%;
+            padding: 15px 0;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid rgba(0,178,255,0.2);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(0,178,255,0.2); }
+            50% { box-shadow: 0 0 25px rgba(0,178,255,0.6); }
+            100% { box-shadow: 0 0 10px rgba(0,178,255,0.2); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scan-container">
+        <h1>Scan a Domain</h1>
+        <form method="post">
+            {% csrf_token %}
+            <input type="url" name="url" placeholder="Enter domain or URL / Address" required>
+            <button type="submit">Scan</button>
+        </form>
+    </div>
+    {% if result %}
+        <div class="scan-container" style="margin-top: 20px;">
+            <h2>Scan Result</h2>
+            <p style="font-size: 1.1rem;">Verdict: <span style="color: {{ result.color }}; font-weight: bold;">{{ result.verdict }}</span></p>
+        </div>
+    {% endif %}
+    <!-- ✅ Footer fixed at bottom center -->
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <footer>
+        © 2025 WebGuard — Intelligence Secures Defense
+    </footer>
+</body>
+</html>
+{% endblock content %}
