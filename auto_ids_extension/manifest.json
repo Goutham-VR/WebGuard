@@ -13,6 +13,9 @@
   "background": {
     "service_worker": "background.js"
   },
+  "action": {
+    "default_title": "Auto IDS"
+  },
   "icons": {
     "16": "icon.png",
     "48": "icon.png",

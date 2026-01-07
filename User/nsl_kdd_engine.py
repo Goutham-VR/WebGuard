@@ -40,12 +40,19 @@ def process_packet(pkt):
     proto, sport, dport, flags, size = "other", 0, 0, 0, 0
 
     if TCP in pkt:
-        proto="tcp"; sport=pkt[TCP].sport; dport=pkt[TCP].dport
-        flags=int(pkt[TCP].flags); size=len(pkt[TCP].payload)
+        proto="tcp"
+        sport=pkt[TCP].sport
+        dport=pkt[TCP].dport
+        flags=int(pkt[TCP].flags)
+        # size=len(pkt[TCP].payload)
+        size = len(pkt)
 
     elif UDP in pkt:
-        proto="udp"; sport=pkt[UDP].sport; dport=pkt[UDP].dport
-        size=len(pkt[UDP].payload)
+        proto="udp"
+        sport=pkt[UDP].sport
+        dport=pkt[UDP].dport
+        # size=len(pkt[UDP].payload)
+        size = len(pkt)
 
     key=(ip.src,ip.dst,sport,dport,proto)
     ts=time.time()
@@ -54,50 +61,22 @@ def process_packet(pkt):
         flows[key].append((ts,size,flags))
         dst_history[ip.dst].append((ts,key))
 
-# ================= FEATURE BUILDER =================
-# def build_latest_feature():
-#     with lock:
-#         if not flows:
-#             return None
-#         key=list(flows.keys())[-1]
-#         pkts=flows[key]
+# ================= FLAG PARSING =================
+def flag_from_tcp(flags):
+    if flags & 0x12 == 0x12:
+        return "SF"
+    if flags & 0x04:
+        return "RST"
+    if flags & 0x02:
+        return "S0"
+    return "OTH"
 
-#     times=[p[0] for p in pkts]
-#     duration=max(times)-min(times)
-#     src_bytes=sum(p[1] for p in pkts)
+def get_flags(p):
+    if isinstance(p, tuple):
+        return p[2] if p[2] is not None else 0
+    return p.get("flags", p.get("tcp_flags", 0)) or 0
 
-#     row={
-#         "duration":max(duration,0.1),
-#         "protocol_type":key[4],
-#         "service":service_from_port(key[3]),
-#         "src_bytes":src_bytes,
-#         "dst_bytes":int(src_bytes*0.3),
-#         "count":len(pkts),
-#         "srv_count":len(pkts),
-#         "serror_rate":0,
-#         "srv_serror_rate":0,
-#         "rerror_rate":0,
-#         "srv_rerror_rate":0,
-#         "same_srv_rate":1,
-#         "diff_srv_rate":0,
-#         "srv_diff_host_rate":0,
-#         "dst_host_count":len(dst_history[key[1]]),
-#         "dst_host_srv_count":len(dst_history[key[1]]),
-#         "dst_host_same_srv_rate":1,
-#         "dst_host_diff_srv_rate":0,
-#         "dst_host_same_src_port_rate":0,
-#         "dst_host_srv_diff_host_rate":0,
-#         "dst_host_serror_rate":0,
-#         "dst_host_srv_serror_rate":0,
-#         "dst_host_rerror_rate":0,
-#         "dst_host_srv_rerror_rate":0
-#     }
-
-#     row["count"] = max(row["count"], 1)
-#     row["srv_count"] = max(row["srv_count"], 1)
-
-#     return row
-
+# ================= FEATURE BUILDING =================
 def build_latest_feature():
     now = time.time()
 
@@ -114,12 +93,24 @@ def build_latest_feature():
     src_bytes = sum(p[1] for p in pkts)
     dst_bytes = int(src_bytes * 0.3)
 
+    # ---- Flags ----
+    flags = 0
+    for p in pkts:
+        flags |= get_flags(p)
+    flag = flag_from_tcp(flags)
+
     # ---------- NSL window ----------
     win_start = now - WINDOW_SECONDS
     win = [k for ts,k in dst_history[dst] if ts >= win_start]
 
     count = len(win)
-    srv_count = sum(1 for k in win if k[3] == dport)
+    # srv_count = sum(1 for k in win if k[3] == dport)
+    srv_count = 0
+    for ts, k in dst_history[dst]:
+        if ts >= win_start:
+            if service_from_port(k[3]) == service_from_port(dport):
+                srv_count += 1
+
     total = max(1, count)
 
     # ---------- error flags ----------
@@ -132,12 +123,17 @@ def build_latest_feature():
 
     dst_list = list(dst_history[dst])
     dst_host_count = len(dst_list)
-    dst_host_srv_count = sum(1 for _,k in dst_list if k[3] == dport)
+    # dst_host_srv_count = sum(1 for _,k in dst_list if k[3] == dport)
+    dst_host_srv_count = 0
+    for _, k in dst_list:
+        if service_from_port(k[3]) == service_from_port(dport):
+            dst_host_srv_count += 1
 
     row = {
         "duration": max(duration,0.1),
         "protocol_type": proto,
         "service": service_from_port(dport),
+        "flag":flag,
         "src_bytes": src_bytes,
         "dst_bytes": dst_bytes,
         "count": count,
@@ -171,6 +167,8 @@ def detect_intrusion(row):
 
     row["protocol_type"] = normalize_protocol(row["protocol_type"])
     row = sanitize_categorical(row)
+    row = normalize_web_traffic(row)
+    # print(row)
 
     for col in ["protocol_type","service"]:
         if row[col] not in ["tcp","udp","icmp","http","ftp","smtp","domain","ssh","other"]:
@@ -181,7 +179,17 @@ def detect_intrusion(row):
     df = pd.DataFrame([aligned]).astype(object)
 
     proba = model.predict_proba(df)[0]
+    # print("ml prob:",proba)
     classes = model.classes_
+
+    
+    predictionsample = model.predict(df)
+    if predictionsample[0] == 0:
+        p="Benign"
+    else:
+        p="Malicious"
+
+    # print("p:",p)
 
     # If binary model
     if len(classes) == 2:
@@ -226,5 +234,38 @@ def sanitize_categorical(row):
             if row[col] is None:
                 row[col] = "other"
             row[col] = str(row[col])
+
+    return row
+
+TRUSTED_PORTS = {80, 443}
+HIGH_TRAFFIC_THRESHOLD = 50
+
+def normalize_web_traffic(row):
+    """
+    Normalize modern HTTPS / browser behavior
+    so NSL-KDD does not classify it as a scan
+    """
+
+    # If it's HTTPS or HTTP
+    if row["service"] in ["http", "https"] or row["protocol_type"] == "tcp":
+
+        # Case 1: Many connections but to same service → normal browser
+        if (
+            row["count"] > HIGH_TRAFFIC_THRESHOLD and
+            row["same_srv_rate"] < 0.2 and
+            row["dst_host_srv_count"] > 20
+        ):
+            row["same_srv_rate"] = 0.9
+            row["diff_srv_rate"] = 0.1
+
+        # Case 2: TLS handshakes look like scans (0 bytes)
+        if row["src_bytes"] == 0 and row["dst_bytes"] == 0:
+            row["src_bytes"] = 500
+            row["dst_bytes"] = 500
+
+        # Case 3: Chrome & browsers open many parallel sockets
+        if row["dst_host_count"] > 50 and row["dst_host_srv_count"] > 20:
+            row["dst_host_same_srv_rate"] = 0.9
+            row["dst_host_diff_srv_rate"] = 0.1
 
     return row

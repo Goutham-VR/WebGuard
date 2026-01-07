@@ -3,10 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Electric Admin Dashboard</title>
+<title> Admin Dashboard</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  .card {
+    background: #121c2b;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #00ffcc;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+h1, h3 { color: #00ffcc; }
+
+table {
+    width: 100%;
+    color: white;
+    border-collapse: collapse;
+}
+td, th {
+    padding: 10px;
+    border-bottom: 1px solid #00ffcc33;
+}
+.malicious { color: red; }
+.suspicious { color: orange; }
+.benign { color: lime; }
+.zero { color: magenta; }
 /* ===== Base Template CSS (modified for dashboard) ===== */
 * {margin: 0; padding: 0; box-sizing: border-box;}
 body {font-family: 'Rajdhani', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; position: relative; font-weight: 400;}
@@ -92,6 +120,7 @@ body {font-family: 'Rajdhani', sans-serif; background: #0a0a0a; color: #fff; ove
 }
 </style>
 </head>
+
 <body>
 <div class="grid-bg"></div>
 <div class="shapes-container">
@@ -124,10 +153,164 @@ body {font-family: 'Rajdhani', sans-serif; background: #0a0a0a; color: #fff; ove
 
   <section class="dashboard-cards">
     <div class="card">Users: {{udata}}</div>
-    <div class="card">Benign: </div>
-    <div class="card">Malicious: </div>
-    <div class="card">Scans: </div>
+    <div class="card">Benign: {{benign}}</div>
+    <div class="card">Malicious: {{malicious}}</div>
+    <div class="card">Scans: {{total}}</div>
   </section>
+  <h1>🛡 Web IDS Security Center</h1>
+
+<div class="grid">
+<div class="card">Total Traffic<br><h2>{{total}}</h2></div>
+<div class="card">Malicious<br><h2 class="malicious">{{malicious}}</h2></div>
+<div class="card">Suspicious<br><h2 class="suspicious">{{suspicious}}</h2></div>
+<div class="card">Zero-Day<br><h2 class="zero">{{zero_day}}</h2></div>
 </div>
+
+<br>
+
+<div class="grid">
+<div class="card">ML Risk<br><h2>{{avg_ml}}</h2></div>
+<div class="card">OSINT Risk<br><h2>{{avg_osint}}</h2></div>
+<div class="card">Benign<br><h2 class="benign">{{benign}}</h2></div>
+</div>
+
+<br>
+
+<div class="grid">
+<div class="card">
+<h3>Protocol Usage</h3>
+<canvas id="protoChart"></canvas>
+</div>
+
+<div class="card">
+<h3>Zero-Day Attack Heatmap</h3>
+<canvas id="heatmapChart" style="height:280px;"></canvas>
+
+</div>
+
+<div class="card">
+<h3>Top Attacked URLs</h3>
+<table>
+{% for u in top_urls %}
+<tr><td>{{u.visited_url}}</td><td>{{u.count}}</td></tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+<br>
+
+<div class="card">
+<h3>Live Threat Feed</h3>
+<table>
+<tr><th>Time</th><th>URL</th><th>Final</th><th>Zero-Day</th></tr>
+{% for row in timeline %}
+<tr>
+<td>{{row.timestamp}}</td>
+<td>{{row.visited_url}}</td>
+<td class="{{row.final_prediction|lower}}">{{row.final_prediction}}</td>
+<td>{% if row.zero_day %}⚠️{% else %}–{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    var ctx = document.getElementById('protoChart').getContext('2d');
+
+    const labels = [
+        {% for p in protocols %}
+            "{{ p.protocol_type }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const values = [
+        {% for p in protocols %}
+            {{ p.count }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white",
+                        font: { size: 14 }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+<script>
+const heatmapRaw = JSON.parse('{{ heatmap_json|escapejs }}');
+
+const dates = Object.keys(heatmapRaw).sort();
+const hours = [...Array(24).keys()];
+
+let maxVal = 0;
+dates.forEach(d => {
+    hours.forEach(h => {
+        const v = heatmapRaw[d]?.[h] || 0;
+        if (v > maxVal) maxVal = v;
+    });
+});
+
+let datasets = hours.map(h => ({
+    label: h + ":00",
+    data: dates.map(d => heatmapRaw[d]?.[h] || 0),
+    backgroundColor: dates.map(d => {
+        const v = heatmapRaw[d]?.[h] || 0;
+        const intensity = maxVal === 0 ? 0 : v / maxVal;
+
+        // Heatmap color (blue → red)
+        const r = Math.floor(255 * intensity);
+        const g = Math.floor(80 * (1 - intensity));
+        const b = Math.floor(255 * (1 - intensity));
+
+        return `rgba(${r},${g},${b},0.9)`;
+    })
+}));
+
+const ctx = document.getElementById("heatmapChart").getContext("2d");
+
+new Chart(ctx, {
+    type: "bar",
+    data: { labels: dates, datasets },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    title: items => "Date: " + dates[items[0].dataIndex],
+                    label: item => `Hour ${item.dataset.label} → ${item.formattedValue} zero-day`
+                }
+            }
+        },
+        scales: {
+            x: { stacked: true, ticks: { color: "white" } },
+            y: { stacked: true, ticks: { color: "white" } }
+        }
+    }
+});
+</script>
+
+
 </body>
 </html>

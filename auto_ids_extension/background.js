@@ -24,13 +24,42 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
             console.log("IDS Result:", data);
 
             if (data.prediction === "Malicious") {
-              chrome.notifications.create("", {
-                  type: "basic",
-                  iconUrl: "icon.png",
-                  title: "⚠️ Intrusion Detected",
-                  message: `Malicious traffic detected!\nRisk: ${data.probability}`
-              });
-          }
+
+                chrome.notifications.create({
+                    type: "basic",
+                    iconUrl: "icon.png",
+                    title: "🚨 Intrusion Detected",
+                    message:
+                        `Status: MALICIOUS\n` +
+                        `Confidence: ${(data.probability * 100).toFixed(1)}%\n` +
+                        `URL: ${(data.url * 100).toFixed(1)}%`
+                });
+            } else if (data.prediction === "Suspicious") {
+
+                chrome.notifications.create({
+                    type: "basic",
+                    iconUrl: "icon.png",
+                    title: "⚠️ Suspicious Activity",
+                    message:
+                        `Status: SUSPICIOUS\n` +
+                        `Confidence: ${(data.probability * 100).toFixed(1)}%\n` +
+                        `URL: ${(data.url * 100).toFixed(1)}%`
+                });
+
+            }
+            else if (data.prediction === "Zero-Day Malicious Attack") {
+
+                chrome.notifications.create({
+                    type: "basic",
+                    iconUrl: "icon.png",
+                    title: "⚠️ Zero-Day Malicious Activity",
+                    message:
+                        `Status: Zero-Day Malicious Attack\n` +
+                        `Confidence: ${(data.probability * 100).toFixed(1)}%\n` +
+                        `URL: ${(data.url * 100).toFixed(1)}%`
+                });
+
+            }
 
         })
         .catch(err => console.error(err));

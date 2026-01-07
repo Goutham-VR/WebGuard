@@ -20,8 +20,7 @@ from datetime import datetime
 from scapy.all import sniff, IP, TCP, UDP
 import whois
 import json
-
-from django.shortcuts import render
+import re
 from User.nsl_kdd_engine import start_ids, get_latest_prediction,build_latest_feature
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -29,7 +28,12 @@ import requests
 import base64
 
 #load virus total api for osing in scan view
-VIRUSTOTAL_API_KEY = "25438efdfead0686bcc3308bee90af744ad874cc10198d198fb4bbbb73b5bfbe"
+
+# VIRUSTOTAL_API_KEY = "25438efdfead0686bcc3308bee90af744ad874cc10198d198fb4bbbb73b5bfbe"
+# VIRUSTOTAL_API_KEY = "070e3a719355b7a3679053f10ffda499e28cc5742e3b6196983b8e031bfed39a"
+VIRUSTOTAL_API_KEY ="332df73d18bcbbec8d83f0cb8f508574926f11e3cc04539c67c99d5583a5c4ea"
+
+
 HEADERS = {
     "x-apikey": VIRUSTOTAL_API_KEY
 }
@@ -84,25 +88,10 @@ def Logout(request):
     del request.session["uid"]
     return redirect("Guest:login")
 
-#ML Section
+#ML Section + OSINT Integration
 # load model lazily for first use
 MODEL = None
-def load_model():
-    global MODEL
-    if MODEL is None:
-        model_path = os.path.join(settings.BASE_DIR, 'WebGuard', 'ml_model.pkl')
-        MODEL = joblib.load(model_path)
-    return MODEL
 
-def extract_features(domain: str):
-    suspicious_keywords = ['login','secure','verify','update','account']
-    return [
-        len(domain),
-        sum(c.isdigit() for c in domain),
-        domain.count('-'),
-        domain.count('.'),
-        1 if any(k in domain.lower() for k in suspicious_keywords) else 0
-    ]
 
 def scan(request):
     # Submit URL to VirusTotal
@@ -149,91 +138,7 @@ def scan(request):
         return render(request, 'User/Scan.html',)
 
 
-# outlier detection view
-import re
-
-def is_valid_ip(value):
-    ip_regex = r'^(\d{1,3}\.){3}\d{1,3}$'
-    return re.match(ip_regex, value)
-
-def is_valid_domain(value):
-    domain_regex = r'^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$'
-    return re.match(domain_regex, value)
-
-def is_valid_url(value):
-    url_regex = r'^(https?://)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(/.*)?$'
-    return re.match(url_regex, value)
-
-def is_valid_hash(value):
-    # MD5, SHA1, SHA256
-    hash_regex = r'^([A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})$'
-    return re.match(hash_regex, value)
-
-def outlier(request):
-    indicators = Indicator.objects.filter(added_by=request.session['uid']).order_by('-created_at')
-
-    if request.method == 'POST':
-        indicator_value = request.POST.get('indicator', '').strip()
-        itype = request.POST.get('itype', 'ip').strip()
-        user = tbl_user.objects.get(id=request.session['uid'])
-
-        if not indicator_value:
-            return render(request, 'User/DomainScan.html', {
-                'error': 'Indicator value required.',
-                'indicators': indicators
-            })
-
-        # ---------------------------
-        # VALIDATION BASED ON TYPE
-        # ---------------------------        
-        if itype == "ip" and not is_valid_ip(indicator_value):
-            return render(request, 'User/DomainScan.html', {
-                'error': 'Invalid IP address.',
-                'indicators': indicators
-            })
-
-        if itype == "domain" and not is_valid_domain(indicator_value):
-            return render(request, 'User/DomainScan.html', {
-                'error': 'Invalid domain name.',
-                'indicators': indicators
-            })
-
-        if itype == "url" and not is_valid_url(indicator_value):
-            return render(request, 'User/DomainScan.html', {
-                'error': 'Invalid URL format.',
-                'indicators': indicators
-            })
-
-        if itype == "hash" and not is_valid_hash(indicator_value):
-            return render(request, 'User/DomainScan.html', {
-                'error': 'Invalid hash (MD5/SHA1/SHA256 only).',
-                'indicators': indicators
-            })
-
-        # ---------------------------
-        # ML RISK SCORE
-        # ---------------------------
-        score = compute_risk(indicator_value)
-
-        Indicator.objects.create(
-            indicator=indicator_value,
-            itype=itype,
-            score=score,
-            added_by=user
-        )
-
-        return render(request, 'User/DomainScan.html', {'indicators': indicators})
-
-    return render(request, 'User/DomainScan.html', {'indicators': indicators})
-
-
-def indicators_list(request):
-    indicators = Indicator.objects.filter(added_by=request.session['uid']).order_by('-created_at')
-    return render(request, 'User/indicators.html', {'indicators': indicators})
-
-
-
-#NSL KDD Prediction
+#NSL KDD + OSINTPrediction
 
 model_path = os.path.join(settings.BASE_DIR, 'nsl_kdd_model.pkl')
 feature_columns_path = os.path.join(settings.BASE_DIR, 'feature_columns.pkl')
@@ -254,22 +159,28 @@ def nslkdd_api_trigger(request):
     visited_url = data.get("url", "unknown")
     # Start IDS (safe, idempotent)
     start_ids()
+
     # Prediction
     row = build_latest_feature()
-    result, probability = get_latest_prediction()
+    # print(row)
+    label, probability = get_latest_prediction()
+
 
     #osint feature
+    total=0
+    malicious=0
+    suspicious=0
+    harmless=0
+
     url=visited_url
-    # 1 Submit URL to VirusTotal
     submit_url = "https://www.virustotal.com/api/v3/urls"
     response = requests.post(submit_url, headers=HEADERS, data={"url": url})
     response.raise_for_status()
 
     analysis_id = response.json()["data"]["id"]
 
-    # 2 Wait for analysis
     time.sleep(3)
-    # 3 fetch report
+
     report_url = f"https://www.virustotal.com/api/v3/analyses/{analysis_id}"
     report = requests.get(report_url, headers=HEADERS)
     report.raise_for_status()
@@ -277,25 +188,99 @@ def nslkdd_api_trigger(request):
     malicious = stats["malicious"]
     suspicious = stats["suspicious"]
     harmless = stats["harmless"]
-    
-    print("Malicious:",malicious)
-    print("Suspicious:",suspicious)
-    print("Harmless:",harmless)
+    print("VT Scan Results - Malicious:",malicious,
+          "Suspicious:",suspicious,
+          "Harmless:",harmless)
 
-    # 4 Verdict
-    if malicious > 0 or suspicious > 2:
-        verdict = "Malicious"
-        color = "red"
+    total = malicious + suspicious + harmless
+    print("VT Scan Total Detections:",total)
+
+    if total > 0:
+        vt_probability = round((malicious + suspicious) / total, 3)
     else:
-        verdict = "Benign"
-        color = "green"
+        vt_probability = 0.0
+
+    # Safety defaults
+    if vt_probability is None:
+        vt_probability = 0.0
+
+    if probability is None:
+        probability = 0.0
+
+    if malicious >= 3:
+        vt_label = "Malicious"
+
+    elif malicious > 0:
+        vt_label = "Suspicious"
+
+    elif suspicious >= 3:
+        vt_label = "Suspicious"
+
+    elif suspicious > 0:
+        vt_label = "Suspicious"
+
+    else:
+        vt_label = "Benign"
+
+
+    # Combine ML and OSINT for final verdict
+
+    # Convert ML label to probability
+    # ML Score
+    ml_score = probability
+    print("ML Model Probability:",ml_score)
+    print("ML Model Result:",label)
+
+    # VT score weighted by confidence
+    vt_confidence = min(1, total / 60)
+    vt_score = vt_probability * vt_confidence
+    print("OSINT Probability:",vt_score)
+    print("OSINT Label:",vt_label)
+
+    # Final fused score
+    final_risk = round((0.7 * ml_score) + (0.3 * vt_score), 3)
+
+    # ================= ZERO DAY DETECTOR =================
+    zero_day = False
+
+    if (
+        label == "Malicious" and           # ML sees attack
+        vt_label == "Benign" and           # VirusTotal sees clean
+        probability > 0.6 and              # ML is confident
+        vt_probability < 0.1               # OSINT strongly disagrees
+    ):
+        zero_day = True
+        print(">>> ZERO DAY THREAT DETECTED! <<<")
+
+    # Decision engine
+    if zero_day:
+        final_verdict = "Zero-Day Malicious Attack"
+    elif final_risk >= 0.75:
+        final_verdict = "Malicious"
+    elif final_risk >= 0.4:
+        final_verdict = "Suspicious"
+    else:
+        final_verdict = "Benign"
+
+    # Reputation override
+    if vt_label == "Malicious":
+        final_verdict = "Malicious"
+    elif vt_label == "Suspicious" and final_verdict == "Benign":
+        final_verdict = "Suspicious"
+    
+    print("Final fused risk score ML + OSINT:",final_risk)
+    print("Final Verdict ML + OSINT:",final_verdict)
+
+    
 
     # Store only if row exists
-    if row and result is not None:
+    if row and final_verdict is not None:
+    
         LiveTraffic.objects.create(
             duration=row["duration"],
             protocol_type=row["protocol_type"],
             service=row["service"],
+            flag=row["flag"],
             src_bytes=row["src_bytes"],
             dst_bytes=row["dst_bytes"],
             count=row["count"],
@@ -317,27 +302,57 @@ def nslkdd_api_trigger(request):
             dst_host_srv_serror_rate=row["dst_host_srv_serror_rate"],
             dst_host_rerror_rate=row["dst_host_rerror_rate"],
             dst_host_srv_rerror_rate=row["dst_host_srv_rerror_rate"],
-            prediction=result,
-            attack_probability=float(probability),
-            visited_url=visited_url
+            ml_prediction=label,
+            osint_prediction=vt_label,
+            final_prediction=final_verdict,
+            attack_ml_probability=float(probability),
+            attack_api_probability=float(vt_probability),
+            visited_url=visited_url,
+            zero_day=zero_day
         )
-        
-    # if "test-attack" in visited_url:
-    #     result = "Malicious"
-    #     probability = 0.95
-    # verdict = "Malicious"
-
-    if  verdict == "Malicious":
-        result = "Malicious"
-    elif verdict == "Benign":
-        result = "Benign"
-    else:
-        result = result
 
     return JsonResponse({
-        "prediction": result,
-        "probability": probability,
-        "url": visited_url,
-    })
+        "prediction": final_verdict,
+        "probability": round(final_risk, 3),
+        # "vt_probability": round(vt_probability, 3),
+        "url": visited_url
+        })
 
 
+# End of NSL KDD + OSINT Integration
+
+# oldcode
+# outlier detection view
+
+# def is_valid_ip(value):
+#     ip_regex = r'^(\d{1,3}\.){3}\d{1,3}$'
+#     return re.match(ip_regex, value)
+
+# def is_valid_domain(value):
+#     domain_regex = r'^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$'
+#     return re.match(domain_regex, value)
+
+# def is_valid_url(value):
+#     url_regex = r'^(https?://)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(/.*)?$'
+#     return re.match(url_regex, value)
+
+# def is_valid_hash(value):
+#     hash_regex = r'^([A-Fa-f0-9]{32}|[A-Fa-f0-9]{40}|[A-Fa-f0-9]{64})$'
+#     return re.match(hash_regex, value)
+
+# def load_model():
+#     global MODEL
+#     if MODEL is None:
+#         model_path = os.path.join(settings.BASE_DIR, 'WebGuard', 'ml_model.pkl')
+#         MODEL = joblib.load(model_path)
+#     return MODEL
+
+# def extract_features(domain: str):
+#     suspicious_keywords = ['login','secure','verify','update','account']
+#     return [
+#         len(domain),
+#         sum(c.isdigit() for c in domain),
+#         domain.count('-'),
+#         domain.count('.'),
+#         1 if any(k in domain.lower() for k in suspicious_keywords) else 0
+#     ]
